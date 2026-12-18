@@ -3,16 +3,16 @@
 #import <ScreenSaver/ScreenSaver.h>
 
 enum {
-    LichenWidth = 320,
-    LichenHeight = 200,
-    LichenPixels = LichenWidth * LichenHeight,
-    LichenFPS = 20
+  LichenWidth = 320,
+  LichenHeight = 200,
+  LichenPixels = LichenWidth * LichenHeight,
+  LichenFPS = 20
 };
 
 typedef struct {
-    uint8_t cells[LichenPixels];
-    uint32_t rng;
-    uint32_t fraction;
+  uint8_t cells[LichenPixels];
+  uint32_t rng;
+  uint32_t fraction;
 } Lichen;
 
 void lichen_init(Lichen *lichen);

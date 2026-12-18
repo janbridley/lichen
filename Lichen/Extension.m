@@ -3,16 +3,16 @@
 #include <time.h>
 
 // The simulation runs independently of the display refresh rate.
-enum { Bright = 30, Spread = 23, StepsPerSecond = 240000, Second = 1000000000 };
+enum { BRIGHT = 30, SPREAD = 23, StepsPerSecond = 240000, Second = 1000000000 };
 
 void lichen_init(Lichen *s) {
   *s = (Lichen){.rng = 0x361};
-  s->cells[(LichenHeight / 2) * LichenWidth + LichenWidth / 2] = Bright;
+  s->cells[(LichenHeight / 2) * LichenWidth + LichenWidth / 2] = BRIGHT;
 }
 
 static inline void seed(Lichen *s, int i) {
-  if ((unsigned)i < LichenPixels && s->cells[i] == 0)
-    s->cells[i] = Bright;
+  if ((unsigned)i < LichenPixels)
+    s->cells[i] = s->cells[i] ?: BRIGHT;
 }
 
 bool lichen_advance(Lichen *s, uint64_t elapsed_ns) {
@@ -23,19 +23,20 @@ bool lichen_advance(Lichen *s, uint64_t elapsed_ns) {
   unsigned steps = (unsigned)(work / Second);
   s->fraction = (uint32_t)(work % Second);
 
-  bool changed = false;
+  uint32_t rng = s->rng;
+  unsigned seen = 0;
   for (unsigned step = 0; step < steps; ++step) {
     int i;
     do {
-      uint32_t x = s->rng + 0x5A6A6D6Cu;
-      s->rng = (x >> 1) | (x << 31);
-      i = s->rng & 0xffff;
+      uint32_t x = rng + 0x5A6A6D6Cu;
+      rng = (x >> 1) | (x << 31);
+      i = (uint16_t)rng;
     } while (i >= LichenPixels);
 
-    if (!s->cells[i])
-      continue;
-    changed = true;
-    if (--s->cells[i] < Spread)
+    uint8_t v = s->cells[i];
+    seen |= v;  // Any nonzero hit changes the frame, even when 1 fades to 0.
+    s->cells[i] = v ? v - 1 : 0;
+    if (v <= SPREAD)  // SPREADing requires at least SPREAD after fading.
       continue;
 
     // Preserve the original linear addressing across row boundaries.
@@ -44,12 +45,16 @@ bool lichen_advance(Lichen *s, uint64_t elapsed_ns) {
     seed(s, i + LichenWidth);
     seed(s, i - LichenWidth);
   }
-  return changed;
+  s->rng = rng;
+  return seen != 0;
 }
 
 void lichen_render(const Lichen *s, uint8_t pixels[LichenPixels]) {
-  for (int i = 0; i < LichenPixels; ++i)
-    pixels[i] = s->cells[i] * 255 / Bright;
+  // 255 / 30 = 8 + 1/2. Keep the calculation in byte lanes for SIMD.
+  for (int i = 0; i < LichenPixels; ++i) {
+    unsigned v = s->cells[i];
+    pixels[i] = (uint8_t)(8 * v + v / 2);
+  }
 }
 
 @implementation LichenView {
