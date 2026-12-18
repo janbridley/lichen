@@ -2,25 +2,42 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
-    <key>CFBundleExecutable</key>
-    <string>Lichen</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.janbridley.lichen</string>
-    <key>CFBundleInfoDictionaryVersion</key>
-    <string>6.0</string>
-    <key>CFBundleName</key>
-    <string>Lichen</string>
-    <key>CFBundleIconFile</key>
-    <string>Lichen</string>
-    <key>CFBundlePackageType</key>
-    <string>BNDL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
-    <key>CFBundleVersion</key>
-    <string>1.0.0</string>
-    <key>NSPrincipalClass</key>
-    <string>LichenView</string>
+    <key>App</key>
+    <dict>
+        <key>CFBundleIdentifier</key>            <string>com.janbridley.lichen</string>
+        <key>CFBundleName</key>                  <string>Lichen</string>
+        <key>CFBundleExecutable</key>            <string>Lichen</string>
+        <key>CFBundlePackageType</key>           <string>APPL</string>
+        <key>CFBundleDevelopmentRegion</key>     <string>en</string>
+        <key>CFBundleInfoDictionaryVersion</key> <string>6.0</string>
+        <key>CFBundleIconFile</key>              <string>Lichen.icns</string>
+        <key>NSPrincipalClass</key>              <string>NSApplication</string>
+        <key>NSHighResolutionCapable</key>       <true/>
+    </dict>
+    <key>Extension</key>
+    <dict>
+        <key>CFBundleIdentifier</key>            <string>com.janbridley.lichen.Extension</string>
+        <key>CFBundleName</key>                  <string>LichenExtension</string>
+        <key>CFBundleDisplayName</key>           <string>Lichen</string>
+        <key>CFBundleExecutable</key>            <string>LichenExtension</string>
+        <key>CFBundlePackageType</key>           <string>XPC!</string>
+        <key>CFBundleDevelopmentRegion</key>     <string>en</string>
+        <key>CFBundleInfoDictionaryVersion</key> <string>6.0</string>
+        <key>CFBundleIconFile</key>              <string>thumbnail</string>
+        <key>NSExtension</key>
+        <dict>
+            <key>NSExtensionPointIdentifier</key> <string>com.apple.screensaver</string>
+            <key>NSExtensionPointVersion</key>    <string>1.0</string>
+            <key>NSExtensionPrincipalClass</key>  <string>LichenExtension</string>
+        </dict>
+        <key>NSExtensionContextClass</key>       <string>ScreenSaverExtensionContext</string>
+        <key>ScreenSaverViewControllerClass</key> <string>LichenViewController</string>
+        <key>SSENeedsAnimationTimer</key>        <true/>
+        <key>SSEHasConfigureSheet</key>          <false/>
+    </dict>
+    <key>Entitlements</key>
+    <dict>
+        <key>com.apple.security.app-sandbox</key> <true/>
+    </dict>
 </dict>
 </plist>
